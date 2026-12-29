@@ -92,6 +92,7 @@ input[type=search]{-webkit-appearance:none;appearance:none}
 .costs{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:8px;font-size:14px;color:var(--mut)}.costs b{color:var(--ink)}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sumline{margin:-4px 4px 14px;color:var(--mut)}.sumline b{color:var(--gold-hi)}
+.picbtn{flex:none;min-height:0;padding:0;border:0;border-radius:18px;background:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:9}
 .tools{display:flex;gap:8px}.lupe.due{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,181,97,.2)}
@@ -257,7 +258,7 @@ function render(){
     const facts=[['Kilometerstand',km(v).toLocaleString('de-DE')+' km'],['Baujahr',v.baujahr],['Antrieb',v.kraftstoff],['Motorcode',v.motorcode],['HSN',v.hsn],['TSN',v.tsn],['FIN',v.fin,'wide']].filter(f=>f[1]);
   a.innerHTML=`<div class="row top"><button class="link" data-a="back">‹ Fahrzeuge</button><button class="link" data-a="editv">Bearbeiten</button></div>
   <h1>${esc(carName(v))}</h1>
-  <div class="card"><div class="split"><div>${plate(v)}${due(v)}</div>${pic(v)}</div><dl class="facts">${facts.map(([k,x,c])=>`<div class="${c||''}"><dt>${k}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>${v.notiz?`<p class="mut">${esc(v.notiz)}</p>`:''}</div>
+  <div class="card"><div class="split"><div>${plate(v)}${due(v)}</div>${v.foto?`<button class="picbtn" data-a="photo" aria-label="Foto vergrößern">${pic(v)}</button>`:''}</div><dl class="facts">${facts.map(([k,x,c])=>`<div class="${c||''}"><dt>${k}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>${v.notiz?`<p class="mut">${esc(v.notiz)}</p>`:''}</div>
   ${v.schein?'<button class="pickbtn" data-a="doc">Fahrzeugschein anzeigen</button>':''}
   <div class="segrow"><div class="seg">${[['','Alle'],['Service','Service'],['Reparatur','Reparatur']].map(([k,l])=>`<button data-a="f" data-f="${k}" aria-pressed="${filt===k}">${l}</button>`).join('')}</div>${lupe('Einträge suchen')}</div>
   ${findBox('Einträge suchen','z. B. Spurstange, Bremsen …')}<div id="results"></div>`;
@@ -488,9 +489,9 @@ function sheet(title,fields,val,save,del,check){
   if(del)$('#rm').onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich löschen? Nochmal tippen';return}run(b,del)};
 }
 
-function showDoc(v){
+function showDoc(v,title,id){
   const s=$('#sheet');
-  s.innerHTML=`<div class="panel"><div class="row"><h2>Fahrzeugschein</h2><button class="link" id="no">Schließen</button></div><div class="doc"><img src="${picUrl(v.schein)}" alt="Fahrzeugschein ${esc(carName(v))}"></div><p class="mut">Tippe auf das Bild zum Vergrößern oder Verkleinern.</p></div>`;
+  s.innerHTML=`<div class="panel"><div class="row"><h2>${title}</h2><button class="link" id="no">Schließen</button></div><div class="doc"><img src="${picUrl(id)}" alt="${title} ${esc(carName(v))}"></div><p class="mut">Tippe auf das Bild zum Vergrößern oder Verkleinern.</p></div>`;
   s.hidden=false;s.scrollTop=0;
   const box=s.querySelector('.doc');box.onclick=()=>box.classList.toggle('zoom');
   $('#no').onclick=()=>{s.hidden=true;s.innerHTML='';render()};
@@ -511,10 +512,11 @@ $('#app').onclick=ev=>{
     if(find!==null){$('#q').focus({preventScroll:true});$(cur?'.segrow':'.head').scrollIntoView({block:'start'})}
   }
   if(a==='f'){filt=f;render()}
-  if(a==='doc')showDoc(v);
+  if(a==='doc')showDoc(v,'Fahrzeugschein',v.schein);
+  if(a==='photo')showDoc(v,'Fahrzeugfoto',v.foto);
+  if(a==='del')removeEntry(b.closest('.swipe'));
   if(a==='backup')backupSheet();
   if(a==='savenow')saveBackup();
-  if(a==='del')removeEntry(b.closest('.swipe'));
   if(a==='newv')sheet('Neues Fahrzeug',VF,{},o=>ref(newId()).set({...o,t:'v'}));
   if(a==='editv'){
     // Das Formular zeigt den aktuellen Stand, auch wenn er aus einem Eintrag stammt
@@ -628,11 +630,15 @@ async function cleanPhotos(){
 }
 const counts=docs=>{const v=docs.filter(d=>d.t==='v').length,e=docs.filter(d=>d.t==='e').length;return `${v} ${v===1?'Fahrzeug':'Fahrzeuge'}, ${e} ${e===1?'Eintrag':'Einträge'}`};
 const snapshot=key=>dbPut('snaps',{key,date:today(),docs:[...mem.values()]});
-async function monthly(){
-  const key=today().slice(0,7);
-  if(mem.size&&!(await dbGet('snaps',key))){
-    await snapshot(key);
-    for(const s of (await dbAll('snaps')).filter(s=>s.key!=='undo').sort((a,b)=>a.key.localeCompare(b.key)).slice(0,-12))await dbDel('snaps',s.key);
+// Beim ersten Öffnen am Tag ersetzt die Tageskopie die vom Vortag; pro Monat bleibt zusätzlich eine
+async function autoCopy(){
+  const day=today(),month=day.slice(0,7);
+  if(mem.size){
+    if((await dbGet('snaps','day'))?.date!==day)await snapshot('day');
+    if(!(await dbGet('snaps',month))){
+      await snapshot(month);
+      for(const s of (await dbAll('snaps')).filter(s=>/^\d{4}-\d\d$/.test(s.key)).sort((a,b)=>a.key.localeCompare(b.key)).slice(0,-12))await dbDel('snaps',s.key);
+    }
   }
   if($('#sheet').hidden&&document.activeElement?.id!=='q')render();
 }
@@ -642,7 +648,7 @@ const toB64=buf=>new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.r
 async function prepare(){
   const mine=++preparing,docs=[...mem.values()],photos={};
   for(const id of docs.flatMap(d=>[d.foto,d.schein]).filter(Boolean)){const p=await dbGet('photos',id);if(p)photos[id]={type:p.type,data:await toB64(p.buf)}}
-  if(mine===preparing)prepared=new File([JSON.stringify({app:'serviceheft',version:1,created:today(),docs,photos})],`Serviceheft-Backup-${today()}.json`,{type:'application/json'});
+  if(mine===preparing)prepared=new File([JSON.stringify({app:'serviceheft',version:1,created:today(),docs,photos})],'Serviceheft-Backup.json',{type:'application/json'});
 }
 const backupDue=()=>items.length&&lastSave.slice(0,7)<today().slice(0,7);
 const saved=()=>lastSave?'Zuletzt gesichert am '+de(lastSave):'Noch nie gesichert';
@@ -666,11 +672,11 @@ async function backupSheet(){
   const s=$('#sheet'),snaps=(await dbAll('snaps')).sort((a,b)=>b.date.localeCompare(a.date));
   const close=()=>{s.hidden=true;s.innerHTML='';render()};
   s.innerHTML=`<div class="panel"><div class="row"><h2>Backup</h2><button class="link" id="no">Schließen</button></div>
-  <div class="card"><b>${saved()}</b><p class="mut">Tippe auf den Knopf, dann auf „In Dateien sichern“ und wähle iCloud Drive.</p><button class="btn" id="save">Jetzt sichern</button></div>
+  <div class="card"><b>${saved()}</b><p class="mut">Tippe auf den Knopf, dann auf „In Dateien sichern“ und wähle iCloud Drive. Fragt das iPhone nach der alten Datei, wähle „Ersetzen“.</p><button class="btn" id="save">Jetzt sichern</button></div>
   <label class="pickbtn">Backup-Datei einspielen<input class="vh" type="file" id="imp" accept=".json,application/json"></label>
   <div id="impbox"></div>
-  <h3>Automatische Kopien</h3><p class="mut">Die App legt beim ersten Öffnen im Monat selbst eine Kopie an, ohne Zutun. Sie liegt nur in der App und geht mit ihr verloren.</p>
-  ${snaps.map(x=>`<div class="snap"><span>${x.key==='undo'?'Stand vor dem letzten Ersetzen':de(x.date)}<br><small>${counts(x.docs)}</small></span><button class="link" data-k="${esc(x.key)}">Wiederherstellen</button></div>`).join('')||'<p class="mut">Noch keine.</p>'}
+  <h3>Automatische Kopien</h3><p class="mut">Beim ersten Öffnen am Tag ersetzt die App die Kopie vom Vortag durch den aktuellen Stand. Pro Monat bleibt zusätzlich eine erhalten. Die Kopien liegen nur in der App und gehen mit ihr verloren.</p>
+  ${snaps.map(x=>`<div class="snap"><span>${x.key==='undo'?'Stand vor dem letzten Ersetzen':(x.key==='day'?'Tageskopie vom ':'Monatskopie vom ')+de(x.date)}<br><small>${counts(x.docs)}</small></span><button class="link" data-k="${esc(x.key)}">Wiederherstellen</button></div>`).join('')||'<p class="mut">Noch keine.</p>'}
   <p class="mut" id="off"></p></div>`;
   s.hidden=false;
   navigator.serviceWorker?.getRegistration().then(r=>{const el=$('#off');if(el)el.textContent=r?.active?'✓ Offline bereit':'Noch nicht offline bereit. Öffne die App einmal mit Internet.'});
@@ -693,7 +699,7 @@ async function backupSheet(){
         for(const [id,p] of Object.entries(data.photos||{}))await addPhoto(id,new Blob([Uint8Array.from(atob(p.data),c=>c.charCodeAt(0))],{type:p.type}));
         await replaceAll(docs);
         lastSave=data.created;await dbPut('meta',{key:'lastSave',value:lastSave});
-        close();toast('Backup eingespielt');
+        close();toast('Backup eingespielt');await autoCopy();
       }catch(e){box.innerHTML='<p class="bad">Das Einspielen hat nicht geklappt.</p>'}
     };
   };
@@ -710,8 +716,8 @@ render();
     subs.push(docs=>{items=docs.map(d=>({...d}));state='ok';if($('#sheet').hidden)render()});
     emit();
     await cleanPhotos();
-    await monthly();
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden)monthly()});
+    await autoCopy();
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoCopy()});
     navigator.storage?.persist?.().catch(()=>{});
   }catch(e){state='fail';render()}
 })();

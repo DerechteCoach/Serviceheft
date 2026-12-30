@@ -4,19 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Serviceheft</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Serviceheft">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}</style>
 <meta name="theme-color" content="#0b0a09">
-<meta name="claude:search" content="Digitales Serviceheft und Reparaturheft für mehrere Fahrzeuge. Fahrzeuge mit Marke und Modell aus durchsuchbaren Listen anlegen, Service- und Reparatureinträge mit Kilometerstand und Kosten erfassen, HU- und Servicetermine im Blick behalten. Kompakte Einträge mit Übersicht beim Antippen. Wartungsintervalle je Fahrzeug mit Fälligkeit nach Kilometern und Datum, eigenen Werten und Websuche nach Herstellervorgaben. Standard ist Schwarz mit Gold; Farben und Hintergrundbild (Motorsport, Motorrad, Tuning oder eigenes Foto) sind in den Einstellungen wählbar.">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0b0a09;--card:#15130f;--raise:#1f1c16;--ink:#f4efe4;--mut:#a79f8f;--line:rgba(217,181,97,.17);--gold:#d9b561;--gold-hi:#f1d995;--on:#1a1408;--bad:#ff7a70;--warn:#ff9d4d;--del:#c93a31;--soft:0 10px 28px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,236,190,.05);--fill:#d9b561;--btn1:#f1d995;--btn2:#d9b561;--btn3:#b88e3c;--tint:rgba(217,181,97,.15);--glow:rgba(217,181,97,.2);--veil:rgba(255,255,255,.06);--toast:#2a261e;--autobg:#2a2416;--rep:#eab08c;--bgimg:none;--arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23d9b561' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");color-scheme:dark;box-sizing:border-box;background:var(--bg);padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:transparent;color:var(--ink);font:17px/1.4 Nunito,ui-rounded,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+body{margin:0;background:transparent;color:var(--ink);font:17px/1.4 ui-rounded,-apple-system,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
 main{max-width:560px;margin:auto;padding:18px 16px 96px}
 h1,h2{margin:10px 4px 18px;font-size:30px;font-weight:800;line-height:1.15;color:var(--gold-hi);text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -29,7 +31,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--gold-hi);outl
 .holder{margin:-6px 0 8px;font-weight:700}
 .sortlabel{margin:0 6px 6px}.sortlabel+.seg{margin-top:0}
 .sub{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;color:var(--mut);font-size:15px}
-.plate{display:inline-flex;border:2px solid #111;border-radius:7px;background:#fff;color:#111;font:700 19px/1.25 "Barlow Condensed",sans-serif;overflow:hidden}
+.plate{display:inline-flex;border:2px solid #111;border-radius:7px;background:#fff;color:#111;font:700 16px/1.5 -apple-system,system-ui,sans-serif;overflow:hidden}
 .plate:before{content:"D";background:#1e4fa3;color:#fff;font-size:11px;display:flex;align-items:flex-end;padding:2px 4px}
 .plate span{padding:0 8px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -47,7 +49,6 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--gold-hi);outl
 .seg{display:flex;gap:4px;margin:14px 0 14px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:28px}
 .seg button{flex:1;background:none;border:0;border-radius:22px;color:var(--mut);font-weight:700}
 .seg button[aria-pressed=true]{background:var(--fill);color:var(--on)}
-[data-tab]{padding:0 4px;font-size:15px}.pickbtn+.pickbtn,.pickbtn+.backup-note{margin-top:10px}
 .price{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700}
 .price span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
 .price input{flex:none;width:96px;margin:0;text-align:right}
@@ -161,8 +162,16 @@ label.pickrow{display:flex;gap:12px;align-items:flex-start;margin:0;color:var(--
 .notes li b{display:block;font-size:16px;color:var(--ink)}
 .row+.notes{margin-top:10px}
 select:disabled{opacity:.5}
+.posten{margin:0 4px 10px;padding:0;list-style:none;font-size:14px;color:var(--mut)}.posten:empty{display:none}
+.posten li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:24px}.posten li>span:first-child{min-width:0;overflow-wrap:anywhere}
+.posten li>span:last-child{display:flex;flex:none;align-items:center;gap:8px;font-weight:700;color:var(--ink)}
+.posten button{width:32px;height:32px;min-height:0;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--mut)}
+.hasbg .posten{text-shadow:0 1px 6px var(--bg),0 0 14px var(--bg)}
+.items li>span{flex:1;min-width:0}.items small{flex:none;align-self:center;font-size:14px;font-weight:600;color:var(--mut)}
 .period label{margin-bottom:8px}.period select{padding-left:12px;padding-right:32px;background-position:right 10px center}
 @media (max-width:420px){.segrow{gap:6px}.segrow .lupe{width:46px;height:46px}.segrow .seg button{font-size:15px;padding:0 2px}}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:9}
+[data-tab]{padding:0 4px;font-size:15px}.pickbtn+.pickbtn,.pickbtn+.backup-note{margin-top:10px}#fixed:not(:empty){margin-top:14px}.notes li{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -178,35 +187,49 @@ let base,listener=null;
 const docs={},urls={},blobs={};
 const req=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const write=(store,fn)=>new Promise((res,rej)=>{const t=base.transaction(store,'readwrite');fn(t.objectStore(store));t.oncomplete=res;t.onerror=t.onabort=()=>rej(t.error)});
+// Mehrere Änderungen in einem Schritt, damit nie ein halber Stand bleibt
+const both=fn=>new Promise((res,rej)=>{const t=base.transaction(['docs','meta'],'readwrite');fn(t.objectStore('docs'),t.objectStore('meta'));t.oncomplete=res;t.onerror=t.onabort=()=>rej(t.error)});
 const read=store=>{const o=base.transaction(store).objectStore(store);return Promise.all([req(o.getAllKeys()),req(o.getAll())]).then(([k,v])=>k.map((key,i)=>[key,v[i]]))};
+const meta=k=>req(base.transaction('meta').objectStore('meta').get(k));
+const putMeta=(k,v)=>write('meta',o=>o.put(v,k));
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const emit=()=>listener?.({docs:Object.entries(docs).map(([id,d])=>({id,data:()=>({...d})})),metadata:{fromCache:false}});
-const setDoc=async(id,d)=>{await write('docs',o=>o.put(d,id));docs[id]=d;if(d.t==='v')await write('meta',o=>o.put(true,'taken'))};
+const setDoc=async(id,d)=>{await write('docs',o=>o.put(d,id));docs[id]=d;if(d.t==='v')await putMeta('taken',true)};
 const dropDoc=async id=>{await write('docs',o=>o.delete(id));delete docs[id]};
 const setPic=async(id,b)=>{await write('blobs',o=>o.put(b,id));blobs[id]=b;if(urls[id])URL.revokeObjectURL(urls[id]);urls[id]=URL.createObjectURL(b)};
 const dropPic=async id=>{await write('blobs',o=>o.delete(id));delete blobs[id];delete urls[id]};
+const picsOf=d=>[d.foto,d.schein,d.own,...(Array.isArray(d.fotos)?d.fotos:[])].filter(x=>typeof x==='string'&&x);
 
-// ---------- Daten aus beliebig aufgebautem Speicher oder einer Backup-Datei einsammeln ----------
+// ---------- Daten aus einem Speicher oder einer Backup-Datei einsammeln ----------
 const isPic=x=>x instanceof Blob||(typeof x==='string'&&x.startsWith('data:image/'));
-const OLDCOPY=/backup|sicher|daily|tages|gestern/i;
-function harvest(x,key,out={docs:{},pics:{}},depth=0){
-  if(x==null||depth>9||(out.skip&&key!=null&&OLDCOPY.test(key)))return out;
-  if(isPic(x)){if(key!=null)out.pics[key]=x;return out}
+// Namen von Speichern, die nur Kopien eines früheren Stands enthalten
+const COPY=/snap|backup|sicher|daily|tages|gestern|monat|copy|kopie|undo|before|vorher|trash|papierkorb/i;
+const docType=x=>!x||typeof x!=='object'?'':['v','e','s','p'].includes(x.t)?x.t
+  :x.marke&&('modell' in x||'kennzeichen' in x)?'v'
+  :x.datum&&x.art&&x.v?'e':'';
+function harvest(x,key,out,skip,depth=0){
+  if(x==null||depth>9)return out;
+  if(isPic(x)){if(key!=null)out.pics[key]??=x;return out}
   if(typeof x==='string'){
-    if(x[0]==='{'||x[0]==='['){try{harvest(JSON.parse(x),key,out,depth+1)}catch(e){}}
+    if(x[0]==='{'||x[0]==='['){try{harvest(JSON.parse(x),key,out,skip,depth+1)}catch(e){}}
     return out;
   }
   if(typeof x!=='object')return out;
-  const t=['v','e','s','p'].includes(x.t)?x.t
-    :x.marke&&('modell' in x||'kennzeichen' in x)?'v'
-    :x.datum&&x.art&&x.v?'e':'';
+  const t=docType(x);
   if(t){
     const {id,...d}=x;
     const at=t==='s'?'settings':t==='p'?'prices':String(id??(key!=null&&!/^\d+$/.test(key)?key:newId()));
     out.docs[at]={...d,t};
     return out;
   }
-  for(const [k,v] of Object.entries(x))harvest(v,isPic(v)&&x.id?x.id:k,out,depth+1);
+  // So hat die frühere App Fotos gespeichert: {id,type,buf}
+  if(x.buf instanceof ArrayBuffer&&x.id){out.pics[x.id]??=new Blob([x.buf],{type:x.type||'image/jpeg'});return out}
+  // So stehen Fotos in ihren Backup-Dateien: {type,data}
+  if(typeof x.data==='string'&&/^image\//.test(x.type)&&key!=null){out.pics[key]??=`data:${x.type};base64,${x.data}`;return out}
+  for(const [k,v] of Object.entries(x)){
+    if(skip&&COPY.test(k)&&!docType(v))continue;
+    harvest(v,isPic(v)&&x.id?x.id:k,out,skip,depth+1);
+  }
   return out;
 }
 const toBlob=x=>{
@@ -220,50 +243,191 @@ async function take(found){
   for(const [id,p] of Object.entries(found.pics))await setPic(id,toBlob(p));
   return Object.values(found.docs).filter(d=>d.t==='v'||d.t==='e').length;
 }
-// Beim ersten Start: was eine frühere Fassung unter derselben Adresse gespeichert hat
-async function takeOld(){
-  // Erst ohne die alten Sicherheitskopien, damit nichts Gelöschtes zurückkommt; nur wenn sonst nichts da ist, mit
-  let out=await scanOld(true);
-  if(!Object.values(out.docs).some(d=>d.t==='v'))out=await scanOld(false);
-  await take(out);
-}
-async function scanOld(skip){
-  const out={docs:{},pics:{},skip};
-  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);harvest(localStorage.getItem(k),k,out)}}catch(e){}
-  try{
-    for(const {name} of await indexedDB.databases?.()||[]){
-      if(name===NAME)continue;
-      const old=await req(indexedDB.open(name));
-      for(const store of old.objectStoreNames){
-        if(skip&&OLDCOPY.test(name+' '+store))continue;
-        const o=old.transaction(store).objectStore(store);
-        const [keys,values]=await Promise.all([req(o.getAllKeys()),req(o.getAll())]);
-        values.forEach((v,i)=>harvest(v,String(keys[i]),out));
-      }
-      old.close();
+
+// ---------- Speicher früherer Fassungen ----------
+// Alles, was unter derselben Adresse schon da ist, unverändert einlesen
+async function readOld(){
+  const local=[],dbs=[];
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);local.push([k,localStorage.getItem(k)])}}catch(e){}
+  const names=indexedDB.databases?(await indexedDB.databases()).map(x=>x.name):['serviceheft'];
+  for(const name of names){
+    if(name===NAME)continue;
+    const open=indexedDB.open(name);
+    // Gibt es den Speicher noch nicht, wird er auch nicht angelegt
+    open.onupgradeneeded=e=>{if(!e.oldVersion)open.transaction.abort()};
+    let db;try{db=await req(open)}catch(e){continue}
+    const stores=[];
+    for(const store of db.objectStoreNames){
+      const o=db.transaction(store).objectStore(store);
+      const [k,v]=await Promise.all([req(o.getAllKeys()),req(o.getAll())]);
+      stores.push([store,k.map((key,i)=>[String(key),v[i]])]);
     }
-  }catch(e){}
-  return out;
+    db.close();dbs.push({name,stores});
+  }
+  return {local,dbs};
+}
+const empty=()=>({docs:{},pics:{}});
+const cars=found=>Object.values(found.docs).filter(d=>d.t==='v').length;
+// Neue Kennungen beginnen mit dem Zeitpunkt, an dem sie angelegt wurden
+const newest=found=>Math.max(0,...Object.entries(found.docs).filter(([,d])=>d.t==='v'||d.t==='e').map(([id])=>parseInt(id.replace(/^[a-z](?=[0-9a-z]{13})/,'').slice(0,8),36)||0));
+// Der aktuelle Stand jedes alten Speichers, ohne dessen Sicherheitskopien
+function liveSources({local,dbs}){
+  const out=dbs.filter(d=>!COPY.test(d.name)).map(d=>{
+    const found=empty();
+    for(const [store,rows] of d.stores){
+      if(COPY.test(store))continue;
+      for(const [k,v] of rows)if(!COPY.test(k)||docType(v))harvest(v,k,found,true);
+    }
+    return {rank:d.name==='serviceheft'?0:2,found};
+  });
+  const found=empty();
+  for(const [k,v] of local)if(!COPY.test(k))harvest(v,k,found,true);
+  out.push({rank:1,found});
+  // Neuere Fassungen zuerst
+  return out.filter(s=>cars(s.found)).sort((a,b)=>b.rank-a.rank||newest(b.found)-newest(a.found));
+}
+// Fotos aus allen alten Speichern, auch aus Kopien: die Kennungen sind eindeutig
+function oldPics({local,dbs}){
+  const found=empty();
+  for(const [k,v] of local)harvest(v,k,found,false);
+  for(const d of dbs)for(const [,rows] of d.stores)for(const [k,v] of rows)harvest(v,k,found,false);
+  return found.pics;
+}
+// Fehlende Fotos zu den vorhandenen Daten holen
+async function addPics(pics){
+  let n=0;
+  for(const id of new Set(Object.values(docs).flatMap(picsOf)))if(!blobs[id]&&pics[id]){await setPic(id,toBlob(pics[id]));n++}
+  return n;
+}
+// Kein Fahrzeug im aktuellen Stand irgendwo: dann die jüngste Kopie nehmen, besser als nichts
+function lastCopy({dbs}){
+  const copies=[];
+  for(const d of dbs)for(const [store,rows] of d.stores)for(const [k,v] of rows){
+    if(!COPY.test(`${d.name} ${store} ${k}`))continue;
+    const found=harvest(v,k,empty(),false);
+    if(cars(found))copies.push({date:String(v?.date||''),undo:/undo|before|vorher/i.test(k),found});
+  }
+  copies.sort((a,b)=>a.undo-b.undo||b.date.localeCompare(a.date));
+  return copies[0]?.found;
+}
+// Erste Übernahme
+async function migrate(old){
+  const from=liveSources(old)[0]?.found||lastCopy(old);
+  const add=Object.entries(from?.docs||{}).filter(([id])=>!docs[id]);
+  if(add.length){
+    await both((d,m)=>{add.forEach(([id,v])=>d.put(v,id));if(cars(from)){m.put(true,'taken');m.put(true,'mine')}});
+    add.forEach(([id,v])=>{docs[id]=v});
+  }
+  await addPics(oldPics(old));
+}
+
+// ---------- Berichtigung nach Version 2.5 ----------
+// Version 2.5 hat alte Kopien über den aktuellen Stand gelegt und die Fotos ausgelassen.
+// Damit sich nur ändert, was davon kommt, wird ihre Übernahme hier genauso noch einmal gerechnet.
+function faulty({local,dbs}){
+  const OLD=/backup|sicher|daily|tages|gestern/i;
+  const walk=(x,key,out,depth=0)=>{
+    if(x==null||depth>9||(out.skip&&key!=null&&OLD.test(key))||isPic(x))return out;
+    if(typeof x==='string'){if(x[0]==='{'||x[0]==='['){try{walk(JSON.parse(x),key,out,depth+1)}catch(e){}}return out}
+    if(typeof x!=='object')return out;
+    const t=docType(x);
+    if(t){const {id,...d}=x;out.docs[t==='s'?'settings':t==='p'?'prices':String(id??key)]={...d,t};return out}
+    for(const [k,v] of Object.entries(x))walk(v,isPic(v)&&x.id?x.id:k,out,depth+1);
+    return out;
+  };
+  const scan=skip=>{
+    const out={docs:{},skip};
+    for(const [k,v] of local)walk(v,k,out);
+    for(const d of dbs)for(const [store,rows] of d.stores){
+      if(skip&&OLD.test(d.name+' '+store))continue;
+      for(const [k,v] of rows)walk(v,k,out);
+    }
+    return out;
+  };
+  let out=scan(true);
+  if(!cars(out))out=scan(false);
+  return out.docs;
+}
+const flat=v=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,flat(v[k])])):Array.isArray(v)?v.map(flat):v;
+const same=(a,b)=>JSON.stringify(flat(a))===JSON.stringify(flat(b));
+const deDate=d=>String(d||'').split('-').reverse().join('.');
+function label(d,all){
+  if(d.t==='v')return `Fahrzeug ${[d.marke,d.modell].filter(Boolean).join(' ')}`;
+  if(d.t==='e'){const v=all[d.v]||{};return `Eintrag vom ${deDate(d.datum)}${v.marke?`, ${[v.marke,v.modell].filter(Boolean).join(' ')}`:''}: ${(d.arbeiten||[]).join(', ')||d.titel||d.art||''}`}
+  return d.t==='s'?'Design':'Preise';
+}
+async function repair(old){
+  const sources=liveSources(old);
+  if(!sources.length){await addPics(oldPics(old));return}
+  // Was in irgendeinem Speicher aktuell ist, gilt; bei Abweichungen zählt die neueste Fassung
+  const live=Object.assign({},...[...sources].reverse().map(s=>s.found.docs));
+  const was=faulty(old);
+  const next={},gone=[],report={removed:[],changed:[],added:[],pics:0};
+  for(const [id,c] of Object.entries(docs)){
+    const f=was[id],l=live[id];
+    if(!f)continue;
+    if(l){
+      // Nur Angaben berichtigen, die seit der Übernahme niemand angefasst hat
+      const d={...c};
+      for(const k of new Set([...Object.keys(f),...Object.keys(l)]))
+        if(same(c[k],f[k])&&!same(l[k],f[k])){if(l[k]===undefined)delete d[k];else d[k]=l[k]}
+      if(!same(d,c)){next[id]=d;report.changed.push(label(d,docs))}
+    }else if((c.t==='v'||c.t==='e')&&same(c,f))gone.push(id);
+  }
+  // Ein zurückgekommenes Fahrzeug bleibt, wenn inzwischen etwas daran hängt
+  const drop=new Set(gone);
+  for(const id of gone)if(docs[id].t==='v'&&Object.entries(docs).some(([k,d])=>d.v===id&&!drop.has(k)))drop.delete(id);
+  for(const id of drop)report.removed.push(label(docs[id],docs));
+  // Was nie angekommen ist, nachholen
+  for(const [id,l] of Object.entries(live))if(!docs[id]&&!was[id]){next[id]=l;report.added.push(label(l,live))}
+
+  if(drop.size||Object.keys(next).length){
+    const before={date:new Date().toLocaleDateString('sv'),docs:{...docs}};
+    const had=await meta('before');
+    await both((d,m)=>{
+      if(!had)m.put(before,'before');
+      drop.forEach(id=>d.delete(id));
+      for(const [id,v] of Object.entries(next))d.put(v,id);
+    });
+    drop.forEach(id=>delete docs[id]);Object.assign(docs,next);
+  }
+  report.pics=await addPics(oldPics(old));
+  if(report.removed.length||report.changed.length||report.added.length||report.pics){
+    await putMeta('fixed',report);
+    window.repairNote=report;
+  }
 }
 
 const hasCars=()=>Object.values(docs).some(d=>d.t==='v');
+const day=()=>new Date().toLocaleDateString('sv');
+const keepDaily=()=>putMeta('daily',{date:day(),docs:{...docs},pics:{...blobs}});
+// Ein leerer Stand überschreibt nichts
+const daily=async force=>{if(hasCars()&&(force||(await meta('daily'))?.date!==day()))await keepDaily()};
 const ready=(async()=>{
   const open=indexedDB.open(NAME,1);
   open.onupgradeneeded=()=>STORES.forEach(s=>open.result.createObjectStore(s));
   base=await req(open);
   for(const [id,d] of await read('docs'))docs[id]=d;
   for(const [id,b] of await read('blobs')){blobs[id]=b;urls[id]=URL.createObjectURL(b)}
-  // Alte Daten nur einmal übernehmen, sonst käme später Gelöschtes wieder
-  const meta=k=>req(base.transaction('meta').objectStore('meta').get(k));
-  if(!await meta('taken')){
-    if(!hasCars())await takeOld();
-    if(hasCars())await write('meta',o=>o.put(true,'taken'));
+  // Übernahme und Berichtigung laufen genau einmal, sonst käme später Gelöschtes wieder
+  let repaired=false;
+  if(!await meta('clean')){
+    try{
+      const old=await readOld();
+      // 'mine' heißt: diese Fassung hat selbst übernommen, dann fehlen höchstens noch Fotos
+      if(await meta('mine'))await addPics(oldPics(old));
+      else if(await meta('taken')){await repair(old);repaired=true}
+      else await migrate(old);
+      if(hasCars()){await putMeta('taken',true);await putMeta('clean',true)}
+    }catch(e){console.error(e)}
   }
-  // Einmal am Tag beim Öffnen sichern, das ersetzt das vorige Backup. Ein leerer Stand überschreibt nichts.
-  const day=new Date().toLocaleDateString('sv'),last=await meta('daily');
-  if(hasCars()&&last?.date!==day)await write('meta',o=>o.put({date:day,docs:{...docs},pics:{...blobs}},'daily'));
+  // Einmal am Tag beim Öffnen sichern, das ersetzt das vorige Backup
+  await daily(repaired);
   navigator.storage?.persist?.().catch(()=>{});
 })();
+
+// Das iPhone holt die App oft nur aus dem Hintergrund zurück, auch das zählt als Öffnen
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ready.then(()=>daily())});
 
 const db={
   collection:()=>({onSnapshot:(f,fail)=>{listener=f;ready.then(emit,fail)}}),
@@ -275,38 +439,56 @@ window.offlinePic=id=>urls[id]||'';
 
 // ---------- Backup-Reiter ----------
 const file=async()=>{
-  const used=new Set(Object.values(docs).flatMap(d=>[d.foto,d.schein,d.own,...(d.fotos||[])]).filter(Boolean));
+  const used=new Set(Object.values(docs).flatMap(picsOf));
   const pics={};for(const id of used)if(blobs[id])pics[id]=await toText(blobs[id]);
-  const day=new Date().toLocaleDateString('sv');
-  return new File([JSON.stringify({app:'serviceheft',date:day,docs:Object.entries(docs).map(([id,d])=>({...d,id})),pics})],`Serviceheft-Backup-${day}.json`,{type:'application/json'});
+  return new File([JSON.stringify({app:'serviceheft',date:day(),docs:Object.entries(docs).map(([id,d])=>({...d,id})),pics})],`Serviceheft-Backup-${day()}.json`,{type:'application/json'});
+};
+// Den Stand genau so wiederherstellen, wie er gesichert wurde
+const restore=async saved=>{
+  for(const id of Object.keys(docs))if(!saved.docs[id])await dropDoc(id);
+  for(const [id,d] of Object.entries(saved.docs))await setDoc(id,d);
+  for(const [id,b] of Object.entries(saved.pics||{}))await setPic(id,b);
 };
 window.backupTab=async s=>{
-  const q=x=>s.querySelector(x),note=q('.backup-note'),daily=q('#daily');
+  const q=x=>s.querySelector(x),note=q('.backup-note'),daily=q('#daily'),before=q('#before');
   const say=t=>{note.textContent=t};
+  // Android findet Backup-Dateien mit dieser Einschränkung oft nicht
+  if(/Android/i.test(navigator.userAgent))q('#load-file').removeAttribute('accept');
   const done=text=>{q('#no').click();emit();window.toast(text)};
+  // Backup-Datei vorab bauen: Teilen muss auf dem iPhone direkt beim Antippen passieren
+  let prepared=null;const prepare=()=>file().then(f=>{prepared=f});
   q('#save-file').onclick=async()=>{
-    const f=await file();
+    const f=prepared||await file();
     if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
     const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();
     say('Backup-Datei gespeichert.');
   };
   q('#load-file').onchange=async ev=>{
     const f=ev.target.files[0];if(!f)return;
-    try{const n=await take(harvest(await f.text()));if(!n){say('In dieser Datei sind keine Fahrzeuge oder Einträge.');return}done('Backup geladen')}
+    try{const n=await take(harvest(await f.text(),null,empty(),false));if(!n){say('In dieser Datei sind keine Fahrzeuge oder Einträge.');return}done('Backup geladen')}
     catch(e){say('Diese Datei konnte nicht gelesen werden.')}
     ev.target.value='';
   };
-  await ready;
-  const last=await req(base.transaction('meta').objectStore('meta').get('daily'));
-  if(!last)return;
-  daily.hidden=false;daily.textContent=`Tages-Backup vom ${last.date.split('-').reverse().join('.')} wiederherstellen`;
-  daily.onclick=async()=>{
-    if(!daily.dataset.sure){daily.dataset.sure=1;daily.textContent='Wirklich? Der heutige Stand wird ersetzt';return}
-    for(const id of Object.keys(docs))if(!last.docs[id])await dropDoc(id);
-    for(const [id,d] of Object.entries(last.docs))await setDoc(id,d);
-    for(const [id,b] of Object.entries(last.pics||{}))await setPic(id,b);
-    done('Tages-Backup wiederhergestellt');
+  const offer=(button,saved,text,sure,toast)=>{
+    if(!saved)return;
+    button.hidden=false;button.textContent=text;
+    button.onclick=async()=>{
+      if(!button.dataset.sure){button.dataset.sure=1;button.textContent=sure;return}
+      await restore(saved);done(toast);
+    };
   };
+  await ready;
+  prepare();
+  const last=await meta('daily');
+  offer(daily,last,last&&`Tages-Backup vom ${deDate(last.date)} wiederherstellen`,'Wirklich? Der heutige Stand wird ersetzt','Tages-Backup wiederhergestellt');
+  offer(before,await meta('before'),'Stand vor der Berichtigung wiederherstellen','Wirklich? Der heutige Stand wird ersetzt','Stand wiederhergestellt');
+  const fixed=await meta('fixed');
+  if(fixed)q('#fixed').innerHTML=window.repairText(fixed);
+};
+window.repairText=r=>{
+  const safe=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+  const part=(title,list)=>list.length?`<li><b>${title}</b>${list.map(safe).join('<br>')}</li>`:'';
+  return `<div class="card"><b>Berichtigung nach Version 2.5</b><ul class="notes">${part('Wieder entfernt',r.removed)}${part('Auf deinen letzten Stand gesetzt',r.changed)}${part('Nachgeholt',r.added)}${r.pics?`<li><b>Fotos zurückgeholt</b>${r.pics}</li>`:''}</ul></div>`;
 };
 
 // ---------- Zurück-Taste bei Android ----------
@@ -491,6 +673,18 @@ const carName=v=>[v.marke,v.modell,v.variante].filter(Boolean).join(' ');
 
 const split=e=>!!(e.material||e.arbeit);
 const cost=e=>(split(e)?money(e.material)+money(e.arbeit):money(e.kosten))+money(e.zusatz);
+// Gewählte Arbeiten mit festem Preis. Ältere Einträge kennen nur die Summe (zusatz): Passt sie genau zur
+// Preisliste, lässt sie sich aufschlüsseln, sonst bleibt sie als Rest stehen.
+function positions(e){
+  const total=money(e.zusatz),add=l=>l.reduce((n,x)=>n+x.p,0);
+  let list=e.posten;
+  if(!list){
+    const p=prices();
+    list=total?(e.arbeiten||[]).filter(w=>p[w]).map(n=>({n,p:p[n]})):[];
+    if(Math.abs(add(list)-total)>.005)list=[];
+  }
+  return {list,rest:Math.max(0,Math.round((total-add(list))*100)/100)};
+}
 // Alle Wörter müssen vorkommen; bei langen Wörtern zählt auch die Form ohne End-n
 const hit=(text,q)=>{const t=norm(text);return norm(q).split(/\s+/).filter(Boolean).every(w=>t.includes(w.length>5&&w.endsWith('n')?w.slice(0,-1):w))};
 const vtext=v=>[holder(v),v.marke,v.marke==='Volkswagen'&&'VW',v.modell,v.variante,v.kennzeichen,String(v.kennzeichen||'').replace(/[\s-]/g,''),v.baujahr,v.kraftstoff,v.getriebe,v.motorcode,v.fin,v.hsn,v.tsn,v.notiz].filter(Boolean).join(' ');
@@ -530,12 +724,13 @@ function showEntry(id){
   closeRow();viewId=id;wartOpen=false;
   // Jede Zeile der eigenen Eingabe steht mit Punkt in derselben Liste wie die ausgewählten Arbeiten
   const lines=[...(e.arbeiten||[]),...String(e.titel||'').split('\n').map(x=>x.trim().replace(/^[-•*]\s+/,'')).filter(Boolean)];
+  const price=new Map(positions(e).list.map(x=>[x.n,x.p])),picked=(e.arbeiten||[]).length;
   const sums=split(e)?[['Material',money(e.material)],['Arbeit',money(e.arbeit)]]:e.kosten&&e.zusatz?[['Bisher',money(e.kosten)]]:[];
   if(e.zusatz)sums.push(['Positionen',money(e.zusatz)]);
   if(split(e)||e.kosten||e.zusatz)sums.push(['Gesamt',cost(e)]);
   s.innerHTML=`<div class="panel detail"><div class="row top"><button class="link" id="no">‹ Zurück</button></div>
   <h2>Übersicht</h2><div class="sub">${chip(e)}<span>${when(e)}</span></div>
-  <div class="card"><h3>Gemacht wurde</h3><ul class="items">${lines.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>
+  <div class="card"><h3>Gemacht wurde</h3><ul class="items">${lines.map((w,i)=>`<li><span>${esc(w)}</span>${i<picked&&price.has(w)?`<small>${eur(price.get(w))}</small>`:''}</li>`).join('')}</ul></div>
   ${sums.length?`<div class="sums">${sums.map(([k,n])=>`<div><span>${k}</span><b>${eur(n)}</b></div>`).join('')}</div>`:''}
   ${e.notiz?`<div class="card"><h3>Notizen</h3><p class="pre">${esc(e.notiz)}</p></div>`:''}
   ${e.fotos?.length?`<div class="card"><h3>Fotos</h3><div class="thumbs">${e.fotos.map((f,i)=>`<button class="thumb" data-i="${i}" aria-label="Foto ${i+1} vergrößern"><img src="${picUrl(f)}" alt=""></button>`).join('')}</div></div>`:''}
@@ -560,7 +755,7 @@ function editEntry(id){
 }
 function render(){
   const a=$('#app'),typing=document.activeElement?.id==='q';openRow=drag=null;
-  if(state!=='ok'){a.innerHTML=`<h1>Serviceheft</h1><p>${state==='load'?'Lädt …':'Deine Daten konnten nicht geladen werden. Prüfe die Verbindung, ob du bei Claude angemeldet bist, und öffne die App erneut.'}</p>`;return}
+  if(state!=='ok'){a.innerHTML=`<h1>Serviceheft</h1><p>${state==='load'?'Lädt …':'Der Speicher auf diesem Gerät ist nicht erreichbar. Schließe die App und öffne sie erneut.'}</p>`;return}
   const v=items.find(x=>x.id===cur);
   if(!v){
     cur=null;
@@ -1162,7 +1357,7 @@ function lookUp(vid,done){
 }
 
 const VF=[['schein','Fahrzeugschein','foto'],['vorname','Vorname'],['nachname','Nachname'],['marke','Marke *','pick'],['modell','Modell *','pick'],['variante','Ausführung (z. B. GTI, R32)','pick'],['kennzeichen','Kennzeichen'],['baujahr','Baujahr','numeric'],['km','Kilometerstand','numeric'],['fin','FIN (Fahrgestellnummer)'],['hsn','HSN (Schlüsselnummer 2.1)','numeric'],['tsn','TSN (Schlüsselnummer 2.2)'],['kraftstoff','Antrieb',['','Benzin','Diesel','Elektro','Hybrid','Gas']],['motorcode','Motorcode'],['getriebe','Getriebe',['','Schaltgetriebe','Automatik','Doppelkupplung (DSG)','CVT (stufenlos)']],['hu','Nächste HU (TÜV)','month'],['notiz','Notizen','area'],['foto','Foto vom Fahrzeug','foto']];
-const EF=[['art','Art',['Service','Reparatur']],['datum','Datum *','date'],['arbeiten','Was wurde gemacht? *','works'],['titel','Eigene Eingabe','area'],['km','Kilometerstand','numeric'],['material','Material in €','decimal'],['arbeit','Arbeit in €','decimal'],['zusatz','Betrag aus Positionen in €','decimal'],['notiz','Notizen (Teile, Öl, Garantie …)','area'],['fotos','Fotos (Rechnungen, Belege …)','fotos']];
+const EF=[['art','Art',['Service','Reparatur']],['datum','Datum *','date'],['arbeiten','Was wurde gemacht? *','works'],['titel','Eigene Eingabe','area'],['km','Kilometerstand','numeric'],['material','Material in €','decimal'],['arbeit','Arbeit in €','decimal'],['posten','Positionen','posten'],['notiz','Notizen (Teile, Öl, Garantie …)','area'],['fotos','Fotos (Rechnungen, Belege …)','fotos']];
 
 const ref=id=>db.doc(base+'/'+id);
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -1177,6 +1372,7 @@ function sheet(title,fields,val,save,del,check,after){
     if(t==='foto')return photoBox(k,l,val[k]);
     if(t==='fotos')return picsBox(l);
     if(t==='works')return worksBox(k,l,val[k]);
+    if(t==='posten')return `<ul class="posten" aria-label="${l}"></ul>`;
     const x=esc(val[k]);
     const f=Array.isArray(t)?`<select name="${k}">${t.map(o=>`<option ${o===val[k]?'selected':''}>${o}</option>`).join('')}</select>`
       :t==='pick'?`<select data-pick="${k}"></select><input name="${k}" placeholder="Selbst eintippen" aria-label="${k} selbst eintippen">`
@@ -1253,26 +1449,38 @@ function sheet(title,fields,val,save,del,check,after){
   $('#no').onclick=close;
   works(s);
   const mat=s.querySelector('[name=material]');
+  let chosen=null;
   if(mat){
-    const lab=s.querySelector('[name=arbeit]'),zus=s.querySelector('[name=zusatz]'),pair=document.createElement('div'),line=document.createElement('p');
+    const lab=s.querySelector('[name=arbeit]'),box=s.querySelector('.posten'),pair=document.createElement('div'),line=document.createElement('p');
     pair.className='pair';line.className='sumline';
-    mat.closest('label').before(pair);pair.append(mat.closest('label'),lab.closest('label'));zus.closest('label').after(line);
-    const total=()=>{const e={material:mat.value.trim(),arbeit:lab.value.trim(),zusatz:zus.value.trim()};
+    mat.closest('label').before(pair);pair.append(mat.closest('label'),lab.closest('label'));box.after(line);
+    // Jede angetippte Arbeit mit festem Preis steht klein darunter. Einmal gespeichert, behält sie diesen Preis.
+    const was=positions(val),price=new Map(was.list.map(x=>[x.n,x.p])),got=new Map(price);
+    let rest=was.rest;
+    const take=w=>{const p=price.get(w)??prices()[w];if(p)got.set(w,p)};
+    const checked=()=>[...new Set([...s.querySelectorAll('[name=arbeiten]:checked')].map(c=>c.value))];
+    if(!val.id)checked().forEach(take);
+    chosen=()=>{
+      const list=checked().filter(w=>got.has(w)).map(n=>({n,p:got.get(n)}));
+      const sum=Math.round(list.reduce((n,x)=>n+x.p,rest)*100)/100;
+      return {list,zusatz:sum?amount(sum):''};
+    };
+    const total=()=>{
+      const {list,zusatz}=chosen(),e={material:mat.value.trim(),arbeit:lab.value.trim(),zusatz};
+      box.innerHTML=list.map(x=>`<li><span>${esc(x.n)}</span><span>${eur(x.p)}</span></li>`).join('')
+        +(rest?`<li><span>Früher erfasst</span><span>${eur(rest)}<button type="button" aria-label="Früher erfassten Betrag entfernen">✕</button></span></li>`:'');
       line.innerHTML=`Gesamt: <b>${eur(cost({...e,kosten:val.kosten}))}</b>${!split(e)&&val.kosten?' (noch nicht aufgeteilt)':''}`};
-    mat.oninput=lab.oninput=zus.oninput=total;total();
-    // Antippen zählt den festen Preis ins Feld „Betrag aus Positionen“ (zusatz), Abwählen zieht ihn ab.
-    // Hat der Eintrag schon einen Betrag, zählen nur neue Haken dazu, damit nichts doppelt gerechnet wird.
-    const list=prices(),fixed=()=>[...s.querySelectorAll('[name=arbeiten]:checked')].reduce((n,c)=>n+(list[c.value]||0),0);
-    let had=val.zusatz||val.arbeit||val.kosten?fixed():0;
+    mat.oninput=lab.oninput=total;total();
+    box.onclick=ev=>{if(ev.target.closest('button')){rest=0;s.dataset.dirty='1';s.dataset.asked='';total()}};
     panel.addEventListener('change',ev=>{
-      if(ev.target.name!=='art'&&!ev.target.closest('.dd.works'))return;
-      const now=fixed();if(now===had)return;
-      const sum=Math.round((money(zus.value)+now-had)*100)/100;had=now;
-      zus.value=sum>0?amount(sum):'';total();
+      const c=ev.target;
+      if(c.name==='arbeiten'&&c.checked)take(c.value);
+      if(c.name==='art'||c.closest('.dd.works'))total();
     });
   }
   $('#ok').onclick=()=>{
-    const o={};fields.forEach(([k,,t])=>o[k]=t==='fotos'?val[k]||[]:t==='works'?[...s.querySelectorAll(`[name=${k}]:checked`)].map(c=>c.value):s.querySelector(`[name=${k}]`).value.trim());
+    const o={};fields.forEach(([k,,t])=>o[k]=t==='posten'?chosen().list:t==='fotos'?val[k]||[]:t==='works'?[...s.querySelectorAll(`[name=${k}]:checked`)].map(c=>c.value):s.querySelector(`[name=${k}]`).value.trim());
+    if(chosen)o.zusatz=chosen().zusatz;
     const miss=fields.find(([k,l])=>l.endsWith('*')&&!o[k]);
     if(miss){msg.textContent='Bitte ausfüllen: '+miss[1].replace(' *','');return}
     const err=check?.(o);if(err){msg.textContent=err;return}
@@ -1355,6 +1563,11 @@ $('#app').onclick=ev=>{
 // Neueste zuerst. Dritter Wert: nur 'offline' oder nur 'online' anzeigen
 const OFFLINE=true;
 const VERSIONS=[
+  {v:'2.6',date:'2026-12-30',items:[
+    ['Positionen einzeln','Gewählte Arbeiten mit festem Preis stehen im Eintrag klein untereinander, jede mit ihrem Preis. Das Feld „Betrag aus Positionen“ gibt es nicht mehr.'],
+    ['Update-Hinweis','Nach einem Update siehst du nur noch, was in der neuesten Version neu ist.'],
+    ['Datenübernahme','Daten und Fotos aus der früheren App werden jetzt richtig übernommen. Die 2.5 hatte die Fotos ausgelassen und Gelöschtes zurückgeholt.','offline']
+  ]},
   {v:'2.5',date:'2026-12-30',items:[
     ['Betrag aus Positionen','Eigenes Feld für die Summe der angeklickten Positionen. „Arbeit in €“ bleibt für deinen Betrag, die App rechnet alles zusammen.']
   ]},
@@ -1396,9 +1609,7 @@ function greet(seen,mark,used){
   if(seen===ver.v)return;
   if(!used)return mark();
   if(!$('#sheet').hidden)return;
-  // Alles seit dem zuletzt gesehenen Stand. Ohne Angabe kommt man von der ersten Offline-Version.
-  const i=VERSIONS.findIndex(x=>x.v===(seen||'1.0')),news=i>0?VERSIONS.slice(0,i):[ver];
-  panel(`<div class="panel news">${news.map(x=>`<h2>Neu in Version ${x.v}</h2><div class="card">${notes(x)}</div>`).join('')}<p class="mut">Später nachlesen: Zahnrad oben rechts, Reiter „Versionen“.</p><button class="btn" id="no">Alles klar</button></div>`);
+  panel(`<div class="panel news"><h2>Neu in Version ${ver.v}</h2><div class="card">${notes(ver)}</div>${window.repairNote?repairText(window.repairNote):''}<p class="mut">Ältere Änderungen: Zahnrad oben rechts, Reiter „Versionen“.</p><button class="btn" id="no">Alles klar</button></div>`);
   $('#no').onclick=()=>{mark();shut()};
 }
 
@@ -1553,13 +1764,13 @@ function settings(){
   <div class="field">Hintergrundbild<div class="tiles"></div>${assets?'<label class="pickbtn">Eigenes Bild auswählen<input class="vh" type="file" accept="image/*"></label>':''}</div>
   <div class="trans"><label>Transparenz: <output></output><input type="range" name="trans" min="0" max="95" step="5"></label>
   <p class="mut hint">0 % zeigt das Bild voll, 95 % fast nur die Hauptfarbe.</p></div></div>
-  <div data-page="preise" hidden><p class="mut hint">Tippst du im Eintrag eine dieser Arbeiten an, steht der Preis direkt bei „Betrag aus Positionen“.</p>
+  <div data-page="preise" hidden><p class="mut hint">Tippst du im Eintrag eine dieser Arbeiten an, wird sie mit ihrem Preis aufgelistet und mitgerechnet.</p>
   <div class="field">Arbeit hinzufügen<select data-pick="preis">${Object.entries(WORKS).map(([art,groups])=>Object.entries(groups).map(([g,l])=>`<optgroup label="${art}: ${g}">${l.split(',').map(w=>`<option>${esc(w)}</option>`).join('')}</optgroup>`).join('')).join('')}</select></div>
   <div class="prices"></div></div>
   <div data-page="backup" hidden><p class="mut">Die App sichert beim Öffnen einmal am Tag auf diesem Gerät. Eine Backup-Datei kannst du zusätzlich woanders aufheben.</p>
   <button type="button" class="pickbtn" id="save-file">Backup-Datei speichern</button>
   <label class="pickbtn">Backup-Datei laden<input class="vh" type="file" id="load-file" accept=".json,application/json"></label>
-  <button type="button" class="pickbtn" id="daily" hidden></button><p class="mut backup-note" role="status"></p></div>
+  <button type="button" class="pickbtn" id="daily" hidden></button><button type="button" class="pickbtn" id="before" hidden></button><p class="mut backup-note" role="status"></p><div id="fixed"></div></div>
   <div data-page="ver" hidden>${VERSIONS.map(ver=>`<div class="card"><div class="row"><b>Version ${ver.v}</b><span class="mut">${de(ver.date)}</span></div>${notes(ver)}</div>`).join('')}</div>
   <p class="bad" role="alert"></p><button class="btn" id="ok">Speichern</button><button class="link" id="no">Abbrechen</button></div>`;
   s.hidden=false;s.scrollTop=0;
@@ -1765,6 +1976,8 @@ render();
     },fail);
   }catch(e){fail()}
 })();
+navigator.serviceWorker?.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
+
